@@ -7,3 +7,4 @@ __pycache__/
 app/static/uploads/*
 !app/static/uploads/.gitkeep
 .pytest_cache/
+GUIA_PASO_A_PASO.md
