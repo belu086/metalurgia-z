@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "partials/estado.html" import badge_estado %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="page-head" data-reveal="up">
+    <span class="eyebrow">Administración</span>
+    <h1 class="section-title">Panel de control</h1>
+  </div>
+  <div class="row g-3 mb-4">
+    {% for icono, etiqueta, valor, es_dinero in [('bi-cash-stack','Ingresos',kpis.ingresos,True),('bi-bag-check','Ventas',kpis.ventas,False),('bi-hourglass-split','Pendientes',kpis.pendientes,False),('bi-box-seam','Productos',kpis.productos,False),('bi-people','Clientes',kpis.clientes,False),('bi-exclamation-triangle','Stock bajo',stock_bajo|length,False)] %}
+    <div class="col-6 col-md-4 col-xl-2" data-reveal="up" style="--d: {{ loop.index0 * 80 }}ms">
+      <div class="kpi {% if etiqueta == 'Stock bajo' and stock_bajo %}kpi-alert{% endif %}">
+        <i class="bi {{ icono }}"></i>
+        <div class="kpi-num" data-count="{{ valor|float if es_dinero else valor }}" {% if es_dinero %}data-prefix="Bs. " data-decimals="2"{% endif %}>0</div>
+        <div class="kpi-label">{{ etiqueta }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8" data-reveal="left">
+      <div class="glass p-4 h-100">
+        <h2 class="h5 mb-3">Ventas por mes (Bs.)</h2>
+        <canvas id="ventasChart" height="120"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4" data-reveal="right">
+      <div class="glass p-4 h-100">
+        <h2 class="h5 mb-3">Más vendidos</h2>
+        {% set maximo = (top[0].cant if top else 1) or 1 %}
+        {% for nombre, cant in top %}
+        <div class="rank">
+          <div class="d-flex justify-content-between small"><span>{{ loop.index }}. {{ nombre }}</span><b>{{ cant }}</b></div>
+          <div class="rank-bar"><span style="--w: {{ (cant * 100 / maximo)|round }}%"></span></div>
+        </div>
+        {% else %}<p class="text-secondary small">Sin ventas aún.</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-6" data-reveal="up">
+      <div class="glass p-4 h-100">
+        <h2 class="h5 mb-3"><i class="bi bi-exclamation-triangle text-warning"></i> Stock bajo</h2>
+        {% for p in stock_bajo %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle">
+          <span>{{ p.nombre }}</span>
+          <span><span class="badge text-bg-warning">{{ p.stock }}</span> <small class="text-secondary">mín. {{ p.stock_minimo }}</small></span>
+        </div>
+        {% else %}<p class="text-secondary small mb-0">Todo el inventario está sobre el mínimo.</p>{% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-6" data-reveal="up" style="--d:120ms">
+      <div class="glass p-4 h-100">
+        <h2 class="h5 mb-3">Últimos pedidos</h2>
+        {% for p in ultimos %}
+        <a href="{{ url_for('pedidos.detalle', pid=p.id) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle row-link">
+          <span>#{{ p.id }} · {{ p.cliente.nombre_completo }}</span>
+          <span>{{ badge_estado(p.estado) }} {{ p.total|bs }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+<script>
+  const datos = {{ grafico|tojson }};
+  const ctx = document.getElementById('ventasChart');
+  const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, 'rgba(255,122,24,.55)');
+  grad.addColorStop(1, 'rgba(255,122,24,0)');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels: datos.labels, datasets: [{ data: datos.data, borderColor: '#ff7a18', backgroundColor: grad,
+      fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: '#ffb347', borderWidth: 3 }] },
+    options: { plugins: { legend: { display: false } }, animation: { duration: 1600, easing: 'easeOutQuart' },
+      scales: { x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#9aa3b2' } },
+                y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#9aa3b2' }, beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

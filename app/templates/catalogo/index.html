@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import tarjeta_producto, icono_categoria %}
+{% block title %}Catálogo{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="page-head" data-reveal="up">
+    <span class="eyebrow">Catálogo</span>
+    <h1 class="section-title">Encuentra tu material</h1>
+  </div>
+
+  <form class="search-bar mb-3" method="get" data-reveal="up">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" value="{{ q }}" placeholder="Buscar: tubo, plancha, electrodo..." aria-label="Buscar" id="liveSearch">
+    {% if cat_id %}<input type="hidden" name="categoria" value="{{ cat_id }}">{% endif %}
+    <button class="btn btn-ember">Buscar</button>
+  </form>
+
+  <div class="chips mb-4" data-reveal="up">
+    <a href="{{ url_for('catalogo.index', q=q or None) }}" class="chip {% if not cat_id %}active{% endif %}">Todas</a>
+    {% for c in categorias %}
+    <a href="{{ url_for('catalogo.index', categoria=c.id, q=q or None) }}" class="chip {% if cat_id == c.id %}active{% endif %}">
+      <i class="bi {{ icono_categoria(c.nombre) }}"></i> {{ c.nombre }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3 g-lg-4" id="productGrid">
+    {% for p in productos %}{{ tarjeta_producto(p, (loop.index0 % 8) * 60) }}{% endfor %}
+  </div>
+  {% if not productos %}
+  <div class="empty-state" data-reveal="zoom">
+    <i class="bi bi-search"></i>
+    <p>No encontramos productos con esos filtros.</p>
+    <a href="{{ url_for('catalogo.index') }}" class="btn btn-outline-steel">Ver todo</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: metalurgia-z
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn run:app --workers 2 --timeout 60"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: FLASK_ENV_NAME
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: HERO_VIDEO_URL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: metalurgia-z-db
+          property: connectionString
+
+databases:
+  - name: metalurgia-z-db
+    plan: free
+    databaseName: metalurgia_z

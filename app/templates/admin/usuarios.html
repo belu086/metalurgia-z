@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="page-head" data-reveal="up"><span class="eyebrow">Seguridad</span><h1 class="section-title">Usuarios y roles</h1></div>
+  <form method="post" class="glass p-4 mb-4 row g-2 align-items-end" data-reveal="up">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-3"><label class="form-label small">Usuario</label><input class="form-control" name="username" required></div>
+    <div class="col-md-3"><label class="form-label small">Correo</label><input class="form-control" type="email" name="email" required></div>
+    <div class="col-md-2"><label class="form-label small">Contraseña</label><input class="form-control" type="password" name="password" required minlength="6"></div>
+    <div class="col-md-2"><label class="form-label small">Rol</label><select class="form-select" name="rol_id">{% for r in roles %}<option value="{{ r.id }}">{{ r.nombre|capitalize }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-ember w-100">Crear</button></div>
+  </form>
+  <div class="table-card glass" data-reveal="up">
+    <div class="table-responsive">
+      <table class="table table-z align-middle mb-0">
+        <thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for u in usuarios %}
+          <tr class="{% if not u.activo %}opacity-50{% endif %}">
+            <td>{{ u.username }}</td><td>{{ u.email }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.usuario_actualizar', uid=u.id) }}" class="d-flex gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="rol">
+                <select class="form-select form-select-sm" name="rol_id" onchange="this.form.submit()" {% if u.id == current_user.id %}disabled{% endif %}>
+                  {% for r in roles %}<option value="{{ r.id }}" {% if r.id == u.rol_id %}selected{% endif %}>{{ r.nombre|capitalize }}</option>{% endfor %}
+                </select>
+              </form>
+            </td>
+            <td>{{ u.fecha_registro.strftime('%d/%m/%Y') }}</td>
+            <td>{{ 'Activo' if u.activo else 'Inactivo' }}</td>
+            <td class="text-end">
+              {% if u.id != current_user.id %}
+              <form method="post" action="{{ url_for('admin.usuario_actualizar', uid=u.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="toggle">
+                <button class="btn btn-sm btn-outline-steel">{{ 'Desactivar' if u.activo else 'Activar' }}</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

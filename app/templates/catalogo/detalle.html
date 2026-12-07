@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import tarjeta_producto, icono_categoria %}
+{% block title %}{{ p.nombre }}{% endblock %}
+{% block content %}
+<section class="container">
+  <nav class="small mb-3 crumbs" data-reveal="fade">
+    <a href="{{ url_for('catalogo.index') }}">Catálogo</a> /
+    {% if p.categoria %}<a href="{{ url_for('catalogo.index', categoria=p.categoria_id) }}">{{ p.categoria.nombre }}</a> /{% endif %}
+    <span>{{ p.codigo }}</span>
+  </nav>
+  <div class="row g-4 g-lg-5 align-items-center">
+    <div class="col-lg-6" data-reveal="left">
+      <div class="detail-media tilt">
+        {% if p.imagen %}<img src="{{ url_for('static', filename=p.imagen) }}" alt="{{ p.nombre }}">
+        {% else %}<div class="product-placeholder big"><i class="bi {{ icono_categoria(p.categoria.nombre if p.categoria else '') }}"></i></div>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6" data-reveal="right">
+      <span class="product-cat">{{ p.categoria.nombre if p.categoria else 'General' }} · {{ p.codigo }}</span>
+      <h1 class="detail-title">{{ p.nombre }}</h1>
+      <div class="detail-price">{{ p.precio|bs }}</div>
+      <p class="text-secondary">{{ p.descripcion }}</p>
+      <div class="stock-bar my-3" style="--pct: {{ [p.stock * 100 // ((p.stock_minimo or 1) * 4), 100]|min }}%">
+        <span></span>
+      </div>
+      <p class="small {% if p.stock_bajo %}text-warning{% else %}text-secondary{% endif %}">
+        {% if p.stock > 0 %}<i class="bi bi-check-circle"></i> {{ p.stock }} unidades disponibles{% else %}<i class="bi bi-x-circle"></i> Agotado{% endif %}
+      </p>
+      <form method="post" action="{{ url_for('catalogo.agregar', pid=p.id) }}" class="js-add-cart d-flex gap-2 mt-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="qty">
+          <button type="button" data-qty="-1" aria-label="Menos">−</button>
+          <input type="number" name="cantidad" value="1" min="1" max="{{ p.stock }}" aria-label="Cantidad">
+          <button type="button" data-qty="1" aria-label="Más">+</button>
+        </div>
+        <button class="btn btn-ember btn-lg flex-grow-1" {% if p.stock <= 0 %}disabled{% endif %}><i class="bi bi-cart-plus"></i> Agregar al carrito</button>
+      </form>
+    </div>
+  </div>
+
+  {% if relacionados %}
+  <h2 class="h4 mt-5 mb-3" data-reveal="up">También te puede servir</h2>
+  <div class="row g-3 g-lg-4">
+    {% for r in relacionados %}{{ tarjeta_producto(r, loop.index0 * 80) }}{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

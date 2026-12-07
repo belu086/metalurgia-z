@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% from "partials/macros.html" import tarjeta_producto, icono_categoria %}
+{% block title %}Inicio{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+
+<!-- ============ HERO CON VIDEO ============ -->
+<section class="hero" id="inicio">
+  {% if video %}
+  <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata"
+         poster="{{ url_for('static', filename='img/hero-poster.jpg') }}">
+    <source src="{{ video }}" type="video/mp4">
+  </video>
+  {% else %}
+  <div class="hero-fallback" style="background-image:url('{{ url_for('static', filename='img/hero-poster.jpg') }}')"></div>
+  {% endif %}
+  <div class="hero-overlay"></div>
+  <canvas id="sparks" class="hero-sparks" aria-hidden="true"></canvas>
+
+  <div class="container hero-content">
+    <span class="hero-kicker" data-reveal="fade"><i class="bi bi-fire"></i> Insumos metalúrgicos en El Alto</span>
+    <h1 class="hero-title">
+      <span class="line"><span>Forjamos</span></span>
+      <span class="line"><span>tus <em class="text-molten">proyectos</em></span></span>
+      <span class="line"><span>en acero.</span></span>
+    </h1>
+    <p class="hero-sub" data-reveal="up" style="--d:900ms">
+      Planchas, perfiles, tubos, varillas y soldadura con stock en tiempo real. Arma tu pedido en línea y recógelo o recíbelo en tu taller.
+    </p>
+    <div class="d-flex flex-wrap gap-3" data-reveal="up" style="--d:1100ms">
+      <a href="{{ url_for('catalogo.index') }}" class="btn btn-ember btn-lg magnetic"><i class="bi bi-grid-3x3-gap"></i> Ver catálogo</a>
+      {% if not current_user.is_authenticated %}
+      <a href="{{ url_for('auth.registro') }}" class="btn btn-outline-steel btn-lg magnetic">Crear cuenta</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if video %}
+  <button class="video-toggle" id="videoToggle" aria-label="Pausar video"><i class="bi bi-pause-fill"></i></button>
+  {% endif %}
+  <a href="#categorias" class="scroll-hint" aria-label="Bajar"><span></span></a>
+</section>
+
+<!-- ============ CINTA ============ -->
+<div class="marquee-wrap"><div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {% for _ in range(2) %}
+      {% for c in categorias %}<span>{{ c.nombre }}</span><i class="bi bi-asterisk"></i>{% endfor %}
+      <span>Envíos a todo El Alto</span><i class="bi bi-asterisk"></i>
+      <span>Pago QR, efectivo o transferencia</span><i class="bi bi-asterisk"></i>
+    {% endfor %}
+  </div>
+</div></div>
+
+<!-- ============ CIFRAS ============ -->
+<section class="section-tight">
+  <div class="container">
+    <div class="row g-3 text-center">
+      {% for valor, etiqueta, icono in [(stats.productos,'Productos','bi-box-seam'),(stats.categorias,'Categorías','bi-tags'),(stats.clientes,'Clientes','bi-people'),(stats.pedidos,'Pedidos atendidos','bi-truck')] %}
+      <div class="col-6 col-lg-3" data-reveal="up" style="--d: {{ loop.index0 * 120 }}ms">
+        <div class="stat-box">
+          <i class="bi {{ icono }}"></i>
+          <div class="stat-num" data-count="{{ valor }}">0</div>
+          <div class="stat-label">{{ etiqueta }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATEGORÍAS ============ -->
+<section class="section" id="categorias">
+  <div class="container">
+    <div class="section-head" data-reveal="up">
+      <span class="eyebrow">Categorías</span>
+      <h2 class="section-title">Todo para tu <span class="text-molten">taller</span></h2>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for c in categorias %}
+      <div class="col-6 col-lg-4" data-reveal="zoom" style="--d: {{ loop.index0 * 90 }}ms">
+        <a href="{{ url_for('catalogo.index', categoria=c.id) }}" class="cat-card tilt">
+          <span class="cat-glow"></span>
+          <i class="bi {{ icono_categoria(c.nombre) }} cat-icon"></i>
+          <h3>{{ c.nombre }}</h3>
+          <p>{{ c.descripcion }}</p>
+          <span class="cat-arrow"><i class="bi bi-arrow-up-right"></i></span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ DESTACADOS ============ -->
+{% if destacados %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3" data-reveal="up">
+      <div>
+        <span class="eyebrow">Destacados</span>
+        <h2 class="section-title">Recién llegados</h2>
+      </div>
+      <a href="{{ url_for('catalogo.index') }}" class="link-arrow">Ver todo <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for p in destacados %}{{ tarjeta_producto(p, loop.index0 * 80) }}{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ CÓMO FUNCIONA ============ -->
+<section class="section">
+  <div class="container">
+    <div class="section-head text-center" data-reveal="up">
+      <span class="eyebrow">Así de fácil</span>
+      <h2 class="section-title">Tu pedido en 3 pasos</h2>
+    </div>
+    <div class="steps">
+      {% for icono, titulo, texto in [('bi-search','Elige','Busca por nombre o categoría y revisa precio y stock al instante.'),('bi-cart-check','Confirma','Ajusta cantidades en tu carrito y confirma el pedido en un clic.'),('bi-qr-code','Paga y recibe','Paga con QR, efectivo o transferencia y recoge o recibe tu material.')] %}
+      <div class="step" data-reveal="up" style="--d: {{ loop.index0 * 180 }}ms">
+        <div class="step-num">0{{ loop.index }}</div>
+        <i class="bi {{ icono }} step-icon"></i>
+        <h3>{{ titulo }}</h3>
+        <p>{{ texto }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENEFICIOS ============ -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5" data-reveal="left">
+        <span class="eyebrow">¿Por qué nosotros?</span>
+        <h2 class="section-title">Calidad que <span class="text-molten">resiste</span></h2>
+        <p class="text-secondary">Trabajamos con proveedores certificados y controlamos nuestro inventario en tiempo real para que lo que ves en línea sea lo que hay en tienda.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          {% for icono, titulo, texto in [('bi-shield-check','Material garantizado','Acero y aleaciones de primera.'),('bi-lightning-charge','Atención rápida','Tu pedido listo en minutos.'),('bi-graph-up-arrow','Stock real','Sin sorpresas al llegar.'),('bi-headset','Asesoría','Te ayudamos a elegir el material.')] %}
+          <div class="col-sm-6" data-reveal="right" style="--d: {{ loop.index0 * 110 }}ms">
+            <div class="benefit">
+              <i class="bi {{ icono }}"></i>
+              <div><h3>{{ titulo }}</h3><p>{{ texto }}</p></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta-band">
+  <div class="container text-center" data-reveal="zoom">
+    <h2 class="section-title mb-3">¿Listo para empezar tu obra?</h2>
+    <p class="text-secondary mb-4">Crea tu cuenta gratis y arma tu primer pedido hoy.</p>
+    <a href="{{ url_for('auth.registro') if not current_user.is_authenticated else url_for('catalogo.index') }}" class="btn btn-ember btn-lg magnetic pulse">
+      {{ 'Crear mi cuenta' if not current_user.is_authenticated else 'Ir al catálogo' }} <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+</section>
+{% endblock %}

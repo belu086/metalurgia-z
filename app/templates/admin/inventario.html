@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Inventario{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="page-head" data-reveal="up"><span class="eyebrow">Inventario</span><h1 class="section-title">Movimientos de stock</h1></div>
+  <form method="post" class="glass p-4 mb-4 row g-2 align-items-end" data-reveal="up">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="col-md-5"><label class="form-label small">Producto</label>
+      <select class="form-select" name="producto_id" required>{% for p in productos %}<option value="{{ p.id }}">{{ p.codigo }} · {{ p.nombre }} (stock {{ p.stock }})</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label small">Cantidad (+/−)</label><input class="form-control" type="number" name="cantidad" required placeholder="-3 ó 5"></div>
+    <div class="col-md-3"><label class="form-label small">Motivo</label><input class="form-control" name="motivo" placeholder="Merma, conteo físico…"></div>
+    <div class="col-md-2"><button class="btn btn-ember w-100">Ajustar</button></div>
+  </form>
+  <div class="table-card glass" data-reveal="up">
+    <div class="table-responsive">
+      <table class="table table-z align-middle mb-0">
+        <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="text-center">Cantidad</th><th>Motivo</th><th>Responsable</th></tr></thead>
+        <tbody>
+          {% for m in movimientos %}
+          <tr>
+            <td class="text-nowrap">{{ m.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ m.producto.nombre }}</td>
+            <td><span class="mov mov-{{ m.tipo }}">{{ m.tipo|capitalize }}</span></td>
+            <td class="text-center">{{ ('+' if m.tipo == 'entrada' else ('-' if m.tipo == 'salida' else ('+' if m.cantidad > 0 else ''))) }}{{ m.cantidad }}</td>
+            <td>{{ m.motivo }}</td>
+            <td>{{ m.usuario.username if m.usuario else '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

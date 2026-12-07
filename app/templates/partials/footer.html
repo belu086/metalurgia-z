@@ -1,0 +1,28 @@
+<footer class="z-footer" id="contacto">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        <a class="brand fs-4" href="{{ url_for('main.index') }}"><span class="brand-z">Z</span> Metalurgia<span class="text-ember">Z</span></a>
+        <p class="text-secondary mt-3 mb-0">Planchas, perfiles, tubos, varillas, soldadura y herramientas para talleres, constructores y particulares.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h6 class="footer-title">Tienda</h6>
+        <ul class="list-unstyled footer-links">
+          <li><a href="{{ url_for('catalogo.index') }}">Catálogo</a></li>
+          <li><a href="{{ url_for('catalogo.carrito') }}">Carrito</a></li>
+          <li><a href="{{ url_for('auth.registro') }}">Crear cuenta</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <h6 class="footer-title">Contacto</h6>
+        <ul class="list-unstyled footer-links">
+          <li><i class="bi bi-geo-alt"></i> El Alto, Bolivia</li>
+          <li><i class="bi bi-whatsapp"></i> +591 700 00000</li>
+          <li><i class="bi bi-clock"></i> Lun a Sáb, 8:00 a 19:00</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="border-secondary-subtle">
+    <p class="small text-secondary mb-0">© 2026 Metalurgia Z · Grupo 16 “Nova” · UPEA, Tecnologías Emergentes II</p>
+  </div>
+</footer>

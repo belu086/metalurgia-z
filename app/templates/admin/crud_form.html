@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ cfg.titulo }}{% endblock %}
+{% block content %}
+<section class="container" style="max-width: 720px">
+  <div class="page-head" data-reveal="up"><span class="eyebrow">{{ cfg.titulo }}</span><h1 class="section-title">{{ 'Editar' if obj.id else 'Nuevo' }} {{ cfg.singular }}</h1></div>
+  <form method="post" class="glass p-4" data-reveal="up">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for c, etiqueta, oblig in cfg.campos %}
+    <div class="form-floating mb-3">
+      <input class="form-control" id="{{ c }}" name="{{ c }}" placeholder="{{ etiqueta }}" value="{{ obj[c] or '' }}" {% if oblig %}required{% endif %}>
+      <label for="{{ c }}">{{ etiqueta }}{% if oblig %} *{% endif %}</label>
+    </div>
+    {% endfor %}
+    <div class="d-flex gap-2"><button class="btn btn-ember">Guardar</button><a href="{{ url_for('admin.crud_lista', entidad=entidad) }}" class="btn btn-outline-steel">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}

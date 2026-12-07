@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Productos{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3" data-reveal="up">
+    <div><span class="eyebrow">Gestión</span><h1 class="section-title">Productos</h1></div>
+    <a href="{{ url_for('admin.producto_form') }}" class="btn btn-ember magnetic"><i class="bi bi-plus-lg"></i> Nuevo producto</a>
+  </div>
+  <form class="search-bar mb-3" method="get"><i class="bi bi-search"></i><input type="search" name="q" value="{{ q }}" placeholder="Buscar por nombre o código"><button class="btn btn-ember">Buscar</button></form>
+  <div class="table-card glass" data-reveal="up">
+    <div class="table-responsive">
+      <table class="table table-z align-middle mb-0">
+        <thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="text-end">Precio</th><th class="text-center">Stock</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          {% for p in productos %}
+          <tr class="{% if not p.activo %}opacity-50{% endif %}">
+            <td><code>{{ p.codigo }}</code></td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.categoria.nombre if p.categoria else '-' }}</td>
+            <td class="text-end">{{ p.precio|bs }}</td>
+            <td class="text-center"><span class="badge {{ 'text-bg-warning' if p.stock_bajo else 'text-bg-dark' }}">{{ p.stock }}</span></td>
+            <td>{{ 'Activo' if p.activo else 'Inactivo' }}</td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-sm btn-outline-steel" href="{{ url_for('admin.producto_form', pid=p.id) }}"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('admin.producto_toggle', pid=p.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-steel" title="Activar/desactivar"><i class="bi {{ 'bi-eye-slash' if p.activo else 'bi-eye' }}"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

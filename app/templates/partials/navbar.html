@@ -1,0 +1,54 @@
+<nav class="navbar navbar-expand-lg fixed-top z-navbar" id="mainNav">
+  <div class="container">
+    <a class="navbar-brand brand" href="{{ url_for('main.index') }}">
+      <span class="brand-z">Z</span> Metalurgia<span class="text-ember">Z</span>
+    </a>
+    <div class="d-flex align-items-center gap-2 order-lg-3">
+      <a href="{{ url_for('catalogo.carrito') }}" class="btn btn-icon position-relative" id="cartBtn" aria-label="Carrito">
+        <i class="bi bi-cart3"></i>
+        <span class="cart-badge {% if not items_carrito %}d-none{% endif %}" id="cartCount">{{ items_carrito }}</span>
+      </a>
+      <button class="navbar-toggler collapsed border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Menú">
+        <span class="burger"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('catalogo.index') }}">Catálogo</a></li>
+        {% if current_user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pedidos.lista') }}">Pedidos</a></li>
+          {% if current_user.tiene_rol('administrador', 'vendedor') %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Gestión</a>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end z-dropdown">
+              {% if current_user.tiene_rol('administrador') %}
+              <li><a class="dropdown-item" href="{{ url_for('admin.panel') }}"><i class="bi bi-speedometer2"></i> Panel</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('admin.productos') }}"><i class="bi bi-box-seam"></i> Productos</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin.crud_lista', entidad='categorias') }}"><i class="bi bi-tags"></i> Categorías</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin.inventario') }}"><i class="bi bi-arrow-left-right"></i> Inventario</a></li>
+              {% if current_user.tiene_rol('administrador') %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin.crud_lista', entidad='proveedores') }}"><i class="bi bi-truck"></i> Proveedores</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin.compras') }}"><i class="bi bi-bag-plus"></i> Compras</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin.usuarios') }}"><i class="bi bi-people"></i> Usuarios</a></li>
+              {% endif %}
+            </ul>
+          </li>
+          {% endif %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> {{ current_user.username }}</a>
+            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end z-dropdown">
+              <li><span class="dropdown-item-text small text-secondary text-capitalize">{{ current_user.rol.nombre }}</span></li>
+              <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Salir</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Ingresar</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-ember btn-sm px-3 magnetic" href="{{ url_for('auth.registro') }}">Crear cuenta</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

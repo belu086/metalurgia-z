@@ -1,0 +1,35 @@
+{% macro icono_categoria(nombre) -%}
+{%- set mapa = {'Planchas':'bi-layers','Perfiles':'bi-bounding-box-circles','Tubos':'bi-record-circle','Varillas':'bi-distribute-vertical','Soldadura':'bi-fire','Herramientas':'bi-tools'} -%}
+{{ mapa.get(nombre, 'bi-box-seam') }}
+{%- endmacro %}
+
+{% macro tarjeta_producto(p, delay=0) -%}
+<div class="col-6 col-md-4 col-xl-3" data-reveal="up" style="--d: {{ delay }}ms">
+  <article class="product-card tilt h-100">
+    <a href="{{ url_for('catalogo.detalle', pid=p.id) }}" class="product-media">
+      {% if p.imagen %}
+        <img src="{{ url_for('static', filename=p.imagen) }}" alt="{{ p.nombre }}" loading="lazy">
+      {% else %}
+        <div class="product-placeholder"><i class="bi {{ icono_categoria(p.categoria.nombre if p.categoria else '') }}"></i></div>
+      {% endif %}
+      {% if p.stock_bajo %}<span class="badge-stock">¡Últimas {{ p.stock }}!</span>{% endif %}
+    </a>
+    <div class="product-body">
+      <span class="product-cat">{{ p.categoria.nombre if p.categoria else 'General' }}</span>
+      <h3 class="product-title"><a href="{{ url_for('catalogo.detalle', pid=p.id) }}">{{ p.nombre }}</a></h3>
+      <div class="d-flex align-items-end justify-content-between mt-auto pt-2">
+        <div>
+          <div class="product-price">{{ p.precio|bs }}</div>
+          <small class="text-secondary">Stock: {{ p.stock }}</small>
+        </div>
+        <form method="post" action="{{ url_for('catalogo.agregar', pid=p.id) }}" class="js-add-cart">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-add" {% if p.stock <= 0 %}disabled{% endif %} aria-label="Agregar al carrito">
+            <i class="bi bi-cart-plus"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </article>
+</div>
+{%- endmacro %}

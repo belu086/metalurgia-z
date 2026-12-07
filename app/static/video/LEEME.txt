@@ -1,0 +1,10 @@
+Coloca aquí tu video del landing con el nombre exacto:  hero.mp4
+
+Recomendaciones (ver GUIA_PASO_A_PASO.md, sección del video):
+- Duración 8 a 15 segundos, en bucle, SIN audio.
+- Resolución 1280x720 (720p) es suficiente; 1920x1080 como máximo.
+- Peso ideal menor a 4 MB (máximo 8 MB). Comprímelo con herramientas/comprimir_video.bat (Windows)
+  o herramientas/comprimir_video.sh (Mac/Linux).
+- Si pesa más, súbelo a Cloudinary y pon la URL en la variable HERO_VIDEO_URL en Render.
+- Reemplaza también app/static/img/hero-poster.jpg por un fotograma del video (es lo que se ve
+  mientras carga y en celulares con ahorro de datos).

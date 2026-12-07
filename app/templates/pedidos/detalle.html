@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "partials/estado.html" import badge_estado %}
+{% block title %}Pedido #{{ pedido.id }}{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="page-head" data-reveal="up">
+    <span class="eyebrow">Pedido #{{ pedido.id }}</span>
+    <h1 class="section-title d-flex flex-wrap align-items-center gap-3">Detalle {{ badge_estado(pedido.estado) }}</h1>
+    <p class="text-secondary mb-0">{{ pedido.fecha.strftime('%d/%m/%Y %H:%M') }} · {{ pedido.cliente.nombre_completo }} · {{ pedido.direccion_entrega or 'Recojo en tienda' }}</p>
+  </div>
+
+  <!-- Línea de tiempo animada -->
+  {% set pasos = ['pendiente','confirmado','entregado'] %}
+  <div class="timeline mb-4" data-reveal="up" style="--step: {{ pasos.index(pedido.estado) if pedido.estado in pasos else -1 }}">
+    {% for s in pasos %}
+    <div class="tl-step {% if pedido.estado in pasos and loop.index0 <= pasos.index(pedido.estado) %}done{% endif %}">
+      <span class="tl-dot"><i class="bi {{ ['bi-hourglass-split','bi-check2','bi-truck'][loop.index0] }}"></i></span>
+      <small>{{ s|capitalize }}</small>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="table-card glass" data-reveal="left">
+        <div class="table-responsive">
+          <table class="table table-z align-middle mb-0">
+            <thead><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">P. unit.</th><th class="text-end">Subtotal</th></tr></thead>
+            <tbody>
+              {% for d in pedido.detalles %}
+              <tr><td>{{ d.producto.nombre }}</td><td class="text-center">{{ d.cantidad }}</td><td class="text-end">{{ d.precio_unitario|bs }}</td><td class="text-end">{{ d.subtotal|bs }}</td></tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr><th colspan="3" class="text-end">Total</th><th class="text-end text-ember">{{ pedido.total|bs }}</th></tr>
+              <tr><td colspan="3" class="text-end">Pagado</td><td class="text-end">{{ pedido.total_pagado|bs }}</td></tr>
+              <tr><td colspan="3" class="text-end">Saldo</td><td class="text-end fw-bold">{{ pedido.saldo|bs }}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="glass p-4 mb-4" data-reveal="right">
+        <h2 class="h5">Pagos</h2>
+        {% for pg in pedido.pagos %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary-subtle {% if pg.estado == 'anulado' %}opacity-50 text-decoration-line-through{% endif %}">
+          <div><i class="bi {{ {'efectivo':'bi-cash','qr':'bi-qr-code','transferencia':'bi-bank'}[pg.metodo] }}"></i> {{ pg.metodo|capitalize }} <small class="text-secondary">{{ pg.fecha.strftime('%d/%m %H:%M') }}</small></div>
+          <div class="d-flex align-items-center gap-2">{{ pg.monto|bs }}
+            {% if pg.estado == 'pagado' and current_user.tiene_rol('administrador','vendedor') %}
+            <form method="post" action="{{ url_for('pedidos.anular_pago', pago_id=pg.id) }}" data-confirm="¿Anular este pago?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-icon text-danger" aria-label="Anular"><i class="bi bi-x-circle"></i></button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <p class="text-secondary small mb-0">Aún no hay pagos registrados.{% if not current_user.tiene_rol('administrador','vendedor') %} Paga en tienda con efectivo, QR o transferencia.{% endif %}</p>
+        {% endfor %}
+
+        {% if current_user.tiene_rol('administrador','vendedor') and pedido.estado != 'cancelado' and pedido.saldo > 0 %}
+        <form method="post" action="{{ url_for('pedidos.registrar_pago', pid=pedido.id) }}" class="row g-2 mt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-6"><select class="form-select" name="metodo">{% for m in metodos %}<option value="{{ m }}">{{ m|capitalize }}</option>{% endfor %}</select></div>
+          <div class="col-6"><input class="form-control" name="monto" type="number" step="0.01" min="0.01" value="{{ '%.2f'|format(pedido.saldo) }}"></div>
+          <div class="col-12"><button class="btn btn-ember w-100"><i class="bi bi-plus-circle"></i> Registrar pago</button></div>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if current_user.tiene_rol('administrador','vendedor') and pedido.estado != 'cancelado' %}
+      <div class="glass p-4" data-reveal="right" style="--d:150ms">
+        <h2 class="h5">Cambiar estado</h2>
+        <form method="post" action="{{ url_for('pedidos.cambiar_estado', pid=pedido.id) }}" class="d-flex gap-2" data-confirm="¿Cambiar el estado del pedido?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select class="form-select" name="estado">{% for e in estados %}<option value="{{ e }}" {% if e == pedido.estado %}selected{% endif %}>{{ e|capitalize }}</option>{% endfor %}</select>
+          <button class="btn btn-outline-steel">Guardar</button>
+        </form>
+        <p class="small text-secondary mt-2 mb-0">Cancelar un pedido devuelve el stock al inventario.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

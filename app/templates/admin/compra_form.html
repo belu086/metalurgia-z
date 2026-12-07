@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Nueva compra{% endblock %}
+{% block content %}
+<section class="container" style="max-width: 960px">
+  <div class="page-head" data-reveal="up"><span class="eyebrow">Compras</span><h1 class="section-title">Registrar compra</h1></div>
+  <form method="post" class="glass p-4" data-reveal="up" id="compraForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label">Proveedor</label>
+    <select class="form-select mb-4" name="proveedor_id" required>
+      <option value="">Elige un proveedor…</option>
+      {% for v in proveedores %}<option value="{{ v.id }}">{{ v.razon_social }}</option>{% endfor %}
+    </select>
+    <div id="lineas">
+      <div class="row g-2 linea align-items-end mb-2">
+        <div class="col-md-6"><label class="form-label small">Producto</label>
+          <select class="form-select" name="producto_id[]"><option value="">—</option>{% for p in productos %}<option value="{{ p.id }}">{{ p.codigo }} · {{ p.nombre }}</option>{% endfor %}</select></div>
+        <div class="col-4 col-md-2"><label class="form-label small">Cantidad</label><input class="form-control js-calc" type="number" min="1" name="cantidad[]"></div>
+        <div class="col-5 col-md-3"><label class="form-label small">Costo unit. (Bs.)</label><input class="form-control js-calc" type="number" step="0.01" min="0" name="costo[]"></div>
+        <div class="col-3 col-md-1"><button type="button" class="btn btn-outline-danger w-100 js-del-linea" aria-label="Quitar"><i class="bi bi-x"></i></button></div>
+      </div>
+    </div>
+    <button type="button" class="btn btn-outline-steel btn-sm" id="addLinea"><i class="bi bi-plus"></i> Agregar línea</button>
+    <div class="d-flex justify-content-between align-items-center mt-4">
+      <div class="fs-5">Total: <b class="text-ember" id="compraTotal">Bs. 0.00</b></div>
+      <button class="btn btn-ember">Guardar compra</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const lineas = document.getElementById('lineas');
+  const plantilla = lineas.querySelector('.linea').cloneNode(true);
+  function recalcular() {
+    let t = 0;
+    lineas.querySelectorAll('.linea').forEach(l => {
+      const [c, k] = l.querySelectorAll('.js-calc');
+      t += (parseFloat(c.value) || 0) * (parseFloat(k.value) || 0);
+    });
+    document.getElementById('compraTotal').textContent = 'Bs. ' + t.toFixed(2);
+  }
+  document.getElementById('addLinea').onclick = () => {
+    const n = plantilla.cloneNode(true);
+    n.querySelectorAll('input').forEach(i => i.value = '');
+    n.classList.add('pop-in');
+    lineas.appendChild(n);
+  };
+  lineas.addEventListener('input', recalcular);
+  lineas.addEventListener('click', e => {
+    const b = e.target.closest('.js-del-linea');
+    if (b && lineas.querySelectorAll('.linea').length > 1) { b.closest('.linea').remove(); recalcular(); }
+  });
+</script>
+{% endblock %}

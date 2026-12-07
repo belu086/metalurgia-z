@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Crear cuenta{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card auth-card-lg glass" data-reveal="zoom">
+    <div class="text-center mb-4">
+      <div class="auth-logo">Z</div>
+      <h1 class="h3 mt-3">Crea tu cuenta</h1>
+      <p class="text-secondary small">Para comprar en línea y seguir tus pedidos</p>
+    </div>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        {% for campo, etiqueta, tipo, col in [('nombre','Nombre','text',6),('apellido','Apellido','text',6),('ci_nit','CI / NIT','text',6),('telefono','Teléfono','tel',6),('direccion','Dirección (opcional)','text',12),('email','Correo','email',12),('username','Nombre de usuario','text',12)] %}
+        <div class="col-md-{{ col }}">
+          <div class="form-floating">
+            <input type="{{ tipo }}" class="form-control" id="{{ campo }}" name="{{ campo }}" placeholder="{{ etiqueta }}" value="{{ datos.get(campo, '') }}" {% if campo != 'direccion' %}required{% endif %}>
+            <label for="{{ campo }}">{{ etiqueta }}</label>
+          </div>
+        </div>
+        {% endfor %}
+        <div class="col-md-6">
+          <div class="form-floating">
+            <input type="password" class="form-control" id="password" name="password" placeholder="clave" required minlength="6">
+            <label for="password">Contraseña</label>
+          </div>
+          <div class="pass-meter mt-2"><span id="passMeter"></span></div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-floating">
+            <input type="password" class="form-control" id="password2" name="password2" placeholder="clave" required>
+            <label for="password2">Repite la contraseña</label>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-ember w-100 btn-lg mt-4">Crear cuenta</button>
+    </form>
+    <p class="text-center small mt-4 mb-0">¿Ya tienes cuenta? <a href="{{ url_for('auth.login') }}" class="text-ember">Ingresa</a></p>
+  </div>
+</section>
+{% endblock %}
